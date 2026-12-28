@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="screen-orientation" content="landscape" />
   <title>LIGHT WARS AR — Real Camera PvP</title>
-  <link rel="manifest" href='data:application/manifest+json,{"name":"Light Wars AR","short_name":"LightWarsAR","display":"fullscreen","orientation":"landscape","background_color":"#040712","theme_color":"#040712"}' />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Light%20Wars%20AR%22%2C%22short_name%22%3A%22LightWarsAR%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22landscape%22%2C%22background_color%22%3A%22%23040712%22%2C%22theme_color%22%3A%22%23040712%22%7D" />
 
   <!-- Core 3D PBR + Realtime Multiplayer + On-Device AI Person Detection -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -272,7 +272,6 @@
       border-radius: 10px;
       padding: 7px 11px;
       min-width: 178px;
-      backdrop-filter: blur(5px);
     }
 
     .hud-row {
@@ -349,7 +348,6 @@
       font-weight: 900;
       letter-spacing: 1px;
       color: #ffdf8c;
-      backdrop-filter: blur(4px);
     }
 
     #targetChip {
@@ -381,7 +379,6 @@
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      backdrop-filter: blur(4px);
     }
 
     #killFeed {
@@ -499,7 +496,6 @@
       border: 1px solid rgba(255, 174, 66, 0.5);
       border-radius: 12px;
       padding: 8px 14px;
-      backdrop-filter: blur(5px);
       cursor: pointer;
     }
 
@@ -589,7 +585,6 @@
       inset: 0;
       z-index: 25;
       background: rgba(4, 8, 20, 0.82);
-      backdrop-filter: blur(6px);
       display: none;
       justify-content: center;
       align-items: center;
@@ -657,7 +652,6 @@
       border: 1px solid rgba(0, 240, 255, 0.32);
       border-radius: 14px;
       padding: 12px 14px;
-      backdrop-filter: blur(6px);
       overflow-y: auto;
     }
 
@@ -700,7 +694,6 @@
       border: 1px solid rgba(255, 174, 66, 0.5);
       border-radius: 99px;
       padding: 6px 12px;
-      backdrop-filter: blur(5px);
     }
 
     .nav-arrow {
@@ -1288,6 +1281,7 @@
   </div>
 
   <script>
+  (function() {
     // ================= 1. MINECRAFT LOADING & LANDSCAPE LOCK =================
     const loadingScreen = document.getElementById('loadingScreen');
     const loadFill = document.getElementById('loadFill');
@@ -1311,11 +1305,11 @@
     document.getElementById('forceLandBtn').onclick = () => lockLandscape();
     window.addEventListener('pointerdown', () => { if (!document.fullscreenElement) lockLandscape(); }, { once: true });
 
-    setLoad(14, 'Checking 3D PBR Graphics Core...');
+    setLoad(14);
     if (typeof THREE === 'undefined') {
       loadErr.style.display = 'block';
       loadErr.textContent = '3D Engine (Three.js) load nahi hua. Internet ON karke reload karo!';
-      throw new Error('THREE missing');
+      return;
     }
 
     // ================= 2. DOM REFERENCES =================
@@ -1401,10 +1395,10 @@
     const renderer = new THREE.WebGLRenderer({
       canvas: glCanvas,
       alpha: true,
-      antialias: true,
+      antialias: false,
       powerPreference: 'high-performance'
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1429,11 +1423,11 @@
     // High-Contrast Studio HDRI-Style Environment Map for True Forged Metal & Chrome Reflections
     function buildMetallicEnvMap() {
       const c = document.createElement('canvas');
-      c.width = 1024; c.height = 512;
+      c.width = 512; c.height = 256;
       const g = c.getContext('2d');
 
       // Deep dark studio dome (sharp dark-to-bright contrast is what makes steel look real!)
-      const bg = g.createLinearGradient(0, 0, 0, 512);
+      const bg = g.createLinearGradient(0, 0, 0, 256);
       bg.addColorStop(0.00, '#070b14');
       bg.addColorStop(0.22, '#142238');
       bg.addColorStop(0.46, '#22334d');
@@ -1442,7 +1436,7 @@
       bg.addColorStop(0.78, '#0c0f18');
       bg.addColorStop(1.00, '#04060c');
       g.fillStyle = bg;
-      g.fillRect(0, 0, 1024, 512);
+      g.fillRect(0, 0, 512, 256);
 
       // Sharp Overhead Studio Softboxes (creates crisp white metallic edge highlights)
       const drawSoftbox = (x, y, w, h, col) => {
@@ -1455,12 +1449,12 @@
         g.fillRect(x, y, w, h);
       };
 
-      drawSoftbox(80, 38, 280, 36, '#ffffff');
-      drawSoftbox(560, 44, 340, 42, '#f5fbff');
-      drawSoftbox(220, 130, 180, 16, '#9cecff');
-      drawSoftbox(710, 148, 220, 20, '#ffd2a1');
-      drawSoftbox(20, 210, 980, 10, 'rgba(210,235,255,0.55)'); // crisp horizon rim strip
-      drawSoftbox(340, 305, 310, 18, 'rgba(255,140,65,0.45)'); // warm floor bounce
+      drawSoftbox(40, 19, 140, 18, '#ffffff');
+      drawSoftbox(280, 22, 170, 21, '#f5fbff');
+      drawSoftbox(110, 65, 90, 8, '#9cecff');
+      drawSoftbox(355, 74, 110, 10, '#ffd2a1');
+      drawSoftbox(10, 105, 490, 5, 'rgba(210,235,255,0.55)'); // crisp horizon rim strip
+      drawSoftbox(170, 152, 155, 9, 'rgba(255,140,65,0.45)'); // warm floor bounce
 
       const tex = new THREE.CanvasTexture(c);
       tex.mapping = THREE.EquirectangularReflectionMapping;
@@ -1476,22 +1470,22 @@
     // Procedural CNC Brushed Metal Bump + Micro-Scratch Roughness Textures (512x512)
     function buildBrushedMetalTextures() {
       const cBump = document.createElement('canvas');
-      cBump.width = 512; cBump.height = 512;
+      cBump.width = 256; cBump.height = 256;
       const gb = cBump.getContext('2d');
       gb.fillStyle = '#808080';
-      gb.fillRect(0, 0, 512, 512);
+      gb.fillRect(0, 0, 256, 256);
 
       // Fine horizontal CNC machining grain
-      for (let y = 0; y < 512; y++) {
+      for (let y = 0; y < 256; y++) {
         const s = 114 + Math.floor(Math.random() * 28);
         gb.fillStyle = `rgb(${s},${s},${s})`;
-        gb.fillRect(0, y, 512, 1);
+        gb.fillRect(0, y, 256, 1);
       }
       // Subtle machined streaks & fine steel wear scratches
-      for (let i = 0; i < 900; i++) {
-        const x = Math.random() * 512;
-        const y = Math.random() * 512;
-        const len = 24 + Math.random() * 140;
+      for (let i = 0; i < 360; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const len = 14 + Math.random() * 75;
         const v = Math.random() > 0.45 ? 198 : 62;
         gb.fillStyle = `rgba(${v},${v},${v},0.22)`;
         gb.fillRect(x, y, len, 1);
@@ -1499,8 +1493,8 @@
       // Diagonal micro-scratches
       gb.strokeStyle = 'rgba(215,215,215,0.16)';
       gb.lineWidth = 0.8;
-      for (let i = 0; i < 95; i++) {
-        const x = Math.random() * 512, y = Math.random() * 512;
+      for (let i = 0; i < 45; i++) {
+        const x = Math.random() * 256, y = Math.random() * 256;
         gb.beginPath();
         gb.moveTo(x, y);
         gb.lineTo(x + (Math.random() - 0.5) * 45, y + (Math.random() - 0.5) * 14);
@@ -1540,25 +1534,16 @@
     const { bumpTex: brushedTex, roughTex: metalRoughTex } = buildBrushedMetalTextures();
     scene.environment = pbrEnv;
 
-    const hemiLight = new THREE.HemisphereLight(0xd8eeff, 0x161426, 0.95);
+    const hemiLight = new THREE.HemisphereLight(0xd8eeff, 0x18162a, 1.05);
     scene.add(hemiLight);
-    const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.85);
+    const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.9);
     keyLight.position.set(5, 10, 8);
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0x00e5ff, 1.5, 35);
-    rimLight.position.set(-5, 3, -3);
-    scene.add(rimLight);
-    const warmFill = new THREE.PointLight(0xff8c42, 0.95, 25);
-    warmFill.position.set(4, -1, 3);
-    scene.add(warmFill);
 
-    // Camera-mounted close-range metallic rim lights so gun bevels gleam even in dark real-camera rooms
-    const camGunKey = new THREE.PointLight(0xffffff, 1.15, 3.8);
-    camGunKey.position.set(0.65, 0.55, 0.25);
+    // Single lightweight camera rim light so metallic gun bevels gleam in dark real rooms without GPU lag
+    const camGunKey = new THREE.PointLight(0xeef8ff, 1.25, 3.6);
+    camGunKey.position.set(0.6, 0.55, 0.25);
     camera.add(camGunKey);
-    const camGunRim = new THREE.PointLight(0x6be8ff, 0.85, 3.5);
-    camGunRim.position.set(-0.55, 0.3, -0.35);
-    camera.add(camGunRim);
 
     // 3D Cyber Arena Background (Shown in Lobby & Cyber Arena Mode)
     const arenaGroup = new THREE.Group();
@@ -1687,7 +1672,7 @@
         desc: 'Twin-rail electromagnetic accelerator rifle with exposed glowing arc coils.',
         dmg: 28, rpm: 260, mag: 12, pellets: 1, spread: 0.01, recoil: 1.0,
         bodyColor: 0xc2d0e0, trimColor: 0x1c283d, muzzleColor: 0x5be3f5, glowColor: 0x18ffff,
-        metalness: 0.98, roughness: 0.12, clearcoat: 0.8, style: 'arc', sound: 'laser', tracer: 0x18ffff, shells: false
+        metalness: 0.98, roughness: 0.12, style: 'arc', sound: 'laser', tracer: 0x18ffff, shells: false
       },
       {
         id: 'phantom50', name: 'PHANTOM-50 RAILGUN', finish: 'Machined Tungsten Alloy', price: 280, startAmmo: 6,
@@ -1942,39 +1927,35 @@
       const root = new THREE.Group();
 
       // Physical forged-metal materials with brushed bump + roughness + clearcoat sheen!
-      const matBody = new THREE.MeshPhysicalMaterial({
+      const matBody = new THREE.MeshStandardMaterial({
         color: w.bodyColor,
         metalness: w.metalness,
         roughness: w.roughness,
-        clearcoat: w.clearcoat || 0.45,
-        clearcoatRoughness: Math.max(0.08, w.roughness * 0.75),
         envMap: pbrEnv,
-        envMapIntensity: 1.75,
+        envMapIntensity: 2.05,
         bumpMap: brushedTex,
         bumpScale: 0.008,
         roughnessMap: metalRoughTex
       });
-      const matTrim = new THREE.MeshPhysicalMaterial({
+      const matTrim = new THREE.MeshStandardMaterial({
         color: w.trimColor,
         metalness: 0.86,
         roughness: 0.34,
-        clearcoat: 0.25,
         envMap: pbrEnv,
         envMapIntensity: 1.4,
         bumpMap: brushedTex,
         bumpScale: 0.005
       });
-      const matMuzzle = new THREE.MeshPhysicalMaterial({
+      const matMuzzle = new THREE.MeshStandardMaterial({
         color: w.muzzleColor,
         metalness: 0.97,
         roughness: 0.14,
-        clearcoat: 0.7,
         envMap: pbrEnv,
         envMapIntensity: 1.9,
         bumpMap: brushedTex,
         bumpScale: 0.004
       });
-      const matBolt = new THREE.MeshPhysicalMaterial({
+      const matBolt = new THREE.MeshStandardMaterial({
         color: 0xd8e2ee,
         metalness: 0.98,
         roughness: 0.12,
@@ -2086,7 +2067,7 @@
         }
         // 4 Red Shotgun Shells mounted on left side saddle!
         const matShell = new THREE.MeshStandardMaterial({ color: 0xcc1f2f, roughness: 0.35, metalness: 0.2 });
-        const matBrass = new THREE.MeshPhysicalMaterial({ color: 0xe2b84b, metalness: 0.95, roughness: 0.18, envMap: pbrEnv });
+        const matBrass = new THREE.MeshStandardMaterial({ color: 0xe2b84b, metalness: 0.95, roughness: 0.18, envMap: pbrEnv });
         for (let i = 0; i < 4; i++) {
           const sz = -0.11 + i * 0.034;
           const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.052, 10), matShell);
@@ -2412,13 +2393,17 @@
     const tracers = [];
     const shells = [];
     const shellGeo = new THREE.CylinderGeometry(0.0055, 0.0055, 0.026, 8);
-    const shellMat = new THREE.MeshPhysicalMaterial({
+    const shellMat = new THREE.MeshStandardMaterial({
       color: 0xe6be53, metalness: 0.96, roughness: 0.16, envMap: pbrEnv, envMapIntensity: 1.8
     });
 
     function spawnShellCasing() {
       const w = WEAPONS[selectedWeaponIdx];
       if (!w.shells || !activeGunMesh || !activeGunMesh.userData.ejectAnchor) return;
+      if (shells.length >= 6) {
+        const oldS = shells.shift();
+        scene.remove(oldS.mesh);
+      }
       const pos = new THREE.Vector3();
       activeGunMesh.userData.ejectAnchor.getWorldPosition(pos);
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
@@ -2444,6 +2429,11 @@
     let smokeEnabled = true;
 
     function spawnParticle(type, pos, vel, size, life, grow) {
+      if (particles.length >= 26) {
+        const old = particles.shift();
+        scene.remove(old.sprite);
+        old.sprite.material.dispose();
+      }
       const isSmoke = type === 'smoke';
       const tex = type === 'fire' ? fireTex : (type === 'spark' ? sparkTex : smokeTex);
       const mat = new THREE.SpriteMaterial({
@@ -2538,10 +2528,10 @@
       const isAmmo = kind === 'ammo';
 
       if (isAmmo) {
-        const boxMat = new THREE.MeshPhysicalMaterial({
+        const boxMat = new THREE.MeshStandardMaterial({
           color: 0x3b4d32, metalness: 0.78, roughness: 0.3, envMap: pbrEnv, bumpMap: brushedTex, bumpScale: 0.006
         });
-        const trimMat = new THREE.MeshPhysicalMaterial({
+        const trimMat = new THREE.MeshStandardMaterial({
           color: 0xf4b942, metalness: 0.94, roughness: 0.16, envMap: pbrEnv
         });
         const base = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.42), boxMat);
@@ -2552,8 +2542,8 @@
         const clasp2 = clasp1.clone(); clasp2.position.x = 0.18;
         g.add(base, lid, clasp1, clasp2);
       } else {
-        const caseMat = new THREE.MeshPhysicalMaterial({
-          color: 0xf2f7fc, metalness: 0.35, roughness: 0.18, clearcoat: 0.8, envMap: pbrEnv
+        const caseMat = new THREE.MeshStandardMaterial({
+          color: 0xf2f7fc, metalness: 0.35, roughness: 0.18, envMap: pbrEnv
         });
         const redMat = new THREE.MeshStandardMaterial({
           color: 0xff2442, emissive: 0x660010, emissiveIntensity: 0.7, roughness: 0.25
@@ -2614,32 +2604,35 @@
       if (!kind) {
         if (ammo + reserveAmmo <= 5) kind = 'ammo';
         else if (hp <= 68 && Math.random() < 0.65) kind = 'medkit';
-        else kind = Math.random() < 0.62 ? 'ammo' : 'medkit';
+        else kind = Math.random() < 0.68 ? 'ammo' : 'medkit';
       }
 
+      // Spawn directly in front of the player's CURRENT camera look direction (±20 deg) so it is ALWAYS clearly visible!
       const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
       fwd.y = 0;
       if (fwd.lengthSq() < 0.001) fwd.set(0, 0, -1);
       fwd.normalize();
       const baseAngle = Math.atan2(fwd.x, -fwd.z);
-      const offsetAng = (Math.random() - 0.5) * 2.4;
-      const dist = 3.8 + Math.random() * 2.4;
+      const offsetAng = (Math.random() - 0.5) * 0.72;
+      const dist = 3.1 + Math.random() * 1.9;
       const worldX = playerWorldPos.x + Math.sin(baseAngle + offsetAng) * dist;
       const worldZ = playerWorldPos.z - Math.cos(baseAngle + offsetAng) * dist;
 
       const mesh = createLootMesh(kind);
-      const pos = new THREE.Vector3(worldX, -1.15, worldZ);
+      const landY = -0.42;
+      const pos = new THREE.Vector3(worldX, landY + 3.0, worldZ); // Drops smoothly down from sky into your view!
       mesh.position.copy(pos);
       scene.add(mesh);
 
       const dropObj = {
         id: 'drop_' + Math.random().toString(36).slice(2, 7),
-        kind, mesh, pos, baseY: -1.15, spawnAt: performance.now(), tag: null
+        kind, mesh, pos, landY, dropping: true, spawnAt: performance.now(), tag: null
       };
       dropObj.tag = createLootTag(kind, dropObj);
       lootDrops.push(dropObj);
       hudDrops.textContent = `LOOT: ${lootDrops.length}`;
-      showBanner(kind === 'ammo' ? '📦 AMMO DROPPED NEARBY — RUN TO PICK UP!' : '➕ MEDKIT DROPPED NEARBY — RUN TO HEAL!', kind === 'ammo' ? '#ffbe0b' : '#00f5a0');
+      playSound('drop');
+      showBanner(kind === 'ammo' ? '📦 AMMO CRATE DROPPING AHEAD!' : '➕ MEDKIT DROPPING AHEAD!', kind === 'ammo' ? '#ffbe0b' : '#00f5a0');
     }
 
     function collectLootDrop(drop, idx) {
@@ -2665,7 +2658,7 @@
       updateHUD();
     }
 
-    // Physical Running / Footstep Motion Detector (DeviceMotionEvent)
+    // Physical Running / Footstep Motion Detector (tuned for reliable pickup while running)
     let gravityMag = 9.81;
     let lastStepAt = 0;
 
@@ -2679,12 +2672,12 @@
       const spike = Math.abs(mag - gravityMag);
       const now = performance.now();
 
-      if (spike > 1.75 && now - lastStepAt > 280) {
+      if (spike > 1.35 && now - lastStepAt > 250) {
         lastStepAt = now;
         const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
         fwd.y = 0;
         if (fwd.lengthSq() > 0.001) {
-          fwd.normalize().multiplyScalar(0.95);
+          fwd.normalize().multiplyScalar(1.15);
           playerWorldPos.add(fwd);
         }
       }
@@ -2793,6 +2786,13 @@
         g.gain.setValueAtTime(0.2, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
         o.start(now); o.stop(now + 0.28);
+      } else if (kind === 'drop') {
+        o.type = 'sine';
+        o.frequency.setValueAtTime(660, now);
+        o.frequency.exponentialRampToValueAtTime(220, now + 0.24);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        o.start(now); o.stop(now + 0.26);
       } else if (kind === 'step') {
         o.type = 'sine';
         o.frequency.setValueAtTime(110, now);
@@ -2878,7 +2878,7 @@
       }
 
       const tries = [
-        { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+        { video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 30 } }, audio: false },
         { video: { facingMode: 'environment' }, audio: false },
         { video: true, audio: false }
       ];
@@ -2910,7 +2910,7 @@
         arenaGroup.visible = false;
         renderer.setClearColor(0x000000, 0);
         document.getElementById('qCamToggle').textContent = 'CAM: REAL AR';
-        loadAIVisionModel();
+        if (gameMode === 'pvp') loadAIVisionModel(); else { aiDot.classList.remove('live'); aiStatusText.textContent = 'SOLO: DRONES ONLY'; }
         return true;
       } catch {
         stopARCamera();
@@ -2953,20 +2953,32 @@
       }
     }
 
+    // Lightweight 224x126 offscreen canvas for 32x faster AI Vision inference (zero GPU stall on mobile!)
+    const aiCanvas = document.createElement('canvas');
+    aiCanvas.width = 224; aiCanvas.height = 126;
+    const aiCtx = aiCanvas.getContext('2d', { willReadFrequently: false });
+
     async function tickAIVision(now) {
-      if (!running || !cameraActive || !aiModel || aiBusy || now - lastAiRun < 170) return;
+      // CRITICAL: NEVER detect real people as villains in Solo Arena! Only active in Real Cam PvP!
+      if (gameMode !== 'pvp') {
+        if (detectedPersons.length > 0) detectedPersons = [];
+        return;
+      }
+      if (!running || !cameraActive || !aiModel || aiBusy || now - lastAiRun < 360) return;
       if (!video.videoWidth || !video.videoHeight) return;
 
       aiBusy = true;
       lastAiRun = now;
       try {
-        const preds = await aiModel.detect(video, 4, 0.42);
+        aiCtx.drawImage(video, 0, 0, aiCanvas.width, aiCanvas.height);
+        const preds = await aiModel.detect(aiCanvas, 3, 0.46);
         const vw = video.videoWidth;
         const vh = video.videoHeight;
         const sw = arOverlay.width;
         const sh = arOverlay.height;
 
-        // Object-fit: cover mapping from video coordinates -> screen coordinates
+        const rx = vw / aiCanvas.width;
+        const ry = vh / aiCanvas.height;
         const scale = Math.max(sw / vw, sh / vh);
         const ox = (sw - vw * scale) * 0.5;
         const oy = (sh - vh * scale) * 0.5;
@@ -2974,7 +2986,10 @@
         const next = [];
         for (const pr of preds) {
           if (pr.class !== 'person') continue;
-          const [bx, by, bw, bh] = pr.bbox;
+          const bx = pr.bbox[0] * rx;
+          const by = pr.bbox[1] * ry;
+          const bw = pr.bbox[2] * rx;
+          const bh = pr.bbox[3] * ry;
           const sx = ox + bx * scale;
           const sy = oy + by * scale;
           const sWidth = bw * scale;
@@ -2984,7 +2999,7 @@
             x: sx, y: sy, w: sWidth, h: sHeight,
             score: pr.score,
             peerId: matched ? matched.id : null,
-            label: matched ? matched.name : 'HOSTILE VILLAIN',
+            label: matched ? matched.name : 'OPPONENT TARGET',
             hp: matched ? matched.hp : 100,
             shirtHex: matched ? matched.shirtHex : '#ff2e63'
           });
@@ -2994,7 +3009,7 @@
       aiBusy = false;
     }
 
-    // Draw futuristic Villain Lock Boxes on Real Camera Feed
+    // Fast 2D Overlay (Zero blur lag!) — PvP Villain Lock Boxes + Loot Drop Edge Arrows
     function drawAROverlay() {
       arCtx.clearRect(0, 0, arOverlay.width, arOverlay.height);
       if (!running) return;
@@ -3002,48 +3017,37 @@
       const cx = arOverlay.width * 0.5;
       const cy = arOverlay.height * 0.5;
 
-      if (cameraActive) for (const p of detectedPersons) {
-        const inCrosshair = cx >= p.x - 24 && cx <= p.x + p.w + 24 && cy >= p.y - 24 && cy <= p.y + p.h + 24;
-        const col = inCrosshair ? '#ff2e63' : '#ffae42';
-        const cLen = Math.min(26, p.w * 0.22);
+      // ONLY draw real-person Villain lock boxes in PvP mode!
+      if (cameraActive && gameMode === 'pvp') {
+        for (const p of detectedPersons) {
+          const inCrosshair = cx >= p.x - 24 && cx <= p.x + p.w + 24 && cy >= p.y - 24 && cy <= p.y + p.h + 24;
+          const col = inCrosshair ? '#ff2e63' : '#ffae42';
+          const cLen = Math.min(26, p.w * 0.22);
 
-        arCtx.save();
-        arCtx.strokeStyle = col;
-        arCtx.lineWidth = inCrosshair ? 3 : 2;
-        arCtx.shadowColor = col;
-        arCtx.shadowBlur = inCrosshair ? 14 : 6;
+          arCtx.strokeStyle = col;
+          arCtx.lineWidth = inCrosshair ? 3 : 2;
+          arCtx.beginPath();
+          arCtx.moveTo(p.x, p.y + cLen); arCtx.lineTo(p.x, p.y); arCtx.lineTo(p.x + cLen, p.y);
+          arCtx.moveTo(p.x + p.w - cLen, p.y); arCtx.lineTo(p.x + p.w, p.y); arCtx.lineTo(p.x + p.w, p.y + cLen);
+          arCtx.moveTo(p.x, p.y + p.h - cLen); arCtx.lineTo(p.x, p.y + p.h); arCtx.lineTo(p.x + cLen, p.y + p.h);
+          arCtx.moveTo(p.x + p.w - cLen, p.y + p.h); arCtx.lineTo(p.x + p.w, p.y + p.h); arCtx.lineTo(p.x + p.w, p.y + p.h - cLen);
+          arCtx.stroke();
 
-        // Corner Tactical Brackets
-        arCtx.beginPath();
-        // Top-Left
-        arCtx.moveTo(p.x, p.y + cLen); arCtx.lineTo(p.x, p.y); arCtx.lineTo(p.x + cLen, p.y);
-        // Top-Right
-        arCtx.moveTo(p.x + p.w - cLen, p.y); arCtx.lineTo(p.x + p.w, p.y); arCtx.lineTo(p.x + p.w, p.y + cLen);
-        // Bottom-Left
-        arCtx.moveTo(p.x, p.y + p.h - cLen); arCtx.lineTo(p.x, p.y + p.h); arCtx.lineTo(p.x + cLen, p.y + p.h);
-        // Bottom-Right
-        arCtx.moveTo(p.x + p.w - cLen, p.y + p.h); arCtx.lineTo(p.x + p.w, p.y + p.h); arCtx.lineTo(p.x + p.w, p.y + p.h - cLen);
-        arCtx.stroke();
+          const labelY = Math.max(26, p.y - 10);
+          arCtx.fillStyle = 'rgba(5, 12, 26, 0.82)';
+          arCtx.fillRect(p.x + p.w * 0.5 - 64, labelY - 22, 128, 22);
+          arCtx.font = 'bold 11px Segoe UI, sans-serif';
+          arCtx.fillStyle = inCrosshair ? '#ff6b8b' : '#ffdf8c';
+          arCtx.textAlign = 'center';
+          arCtx.fillText((inCrosshair ? '🎯 ' : '⚠ ') + p.label.toUpperCase(), p.x + p.w * 0.5, labelY - 8);
 
-        // Top Villain Badge + HP Bar
-        const labelY = Math.max(26, p.y - 10);
-        arCtx.shadowBlur = 0;
-        arCtx.fillStyle = 'rgba(5, 12, 26, 0.8)';
-        arCtx.fillRect(p.x + p.w * 0.5 - 64, labelY - 22, 128, 22);
-        arCtx.font = 'bold 11px Segoe UI, sans-serif';
-        arCtx.fillStyle = inCrosshair ? '#ff6b8b' : '#ffdf8c';
-        arCtx.textAlign = 'center';
-        arCtx.fillText((inCrosshair ? '🎯 ' : '⚠ ') + p.label.toUpperCase(), p.x + p.w * 0.5, labelY - 8);
-
-        // Opponent live HP bar
-        const bw = Math.min(110, Math.max(64, p.w * 0.55));
-        const bx = p.x + p.w * 0.5 - bw * 0.5;
-        arCtx.fillStyle = 'rgba(0,0,0,0.75)';
-        arCtx.fillRect(bx, labelY + 2, bw, 6);
-        arCtx.fillStyle = p.hp < 35 ? '#ff2e63' : '#00f5a0';
-        arCtx.fillRect(bx, labelY + 2, bw * Math.max(0, Math.min(1, p.hp / 100)), 6);
-
-        arCtx.restore();
+          const bw = Math.min(110, Math.max(64, p.w * 0.55));
+          const bx = p.x + p.w * 0.5 - bw * 0.5;
+          arCtx.fillStyle = 'rgba(0,0,0,0.75)';
+          arCtx.fillRect(bx, labelY + 2, bw, 6);
+          arCtx.fillStyle = p.hp < 35 ? '#ff2e63' : '#00f5a0';
+          arCtx.fillRect(bx, labelY + 2, bw * Math.max(0, Math.min(1, p.hp / 100)), 6);
+        }
       }
 
       // Draw off-screen Left / Right directional arrows for nearby Live Camera Loot Drops
@@ -3066,8 +3070,7 @@
         const icon = drop.kind === 'ammo' ? '📦 AMMO' : '➕ MED';
         const bx = onRight ? arOverlay.width - 122 : 14;
 
-        arCtx.save();
-        arCtx.fillStyle = 'rgba(6, 14, 28, 0.85)';
+        arCtx.fillStyle = 'rgba(6, 14, 28, 0.86)';
         arCtx.strokeStyle = col;
         arCtx.lineWidth = 1.5;
         arCtx.fillRect(bx, yPos, 108, 24);
@@ -3076,7 +3079,6 @@
         arCtx.fillStyle = col;
         arCtx.textAlign = 'center';
         arCtx.fillText(onRight ? `${icon} ${distM.toFixed(1)}m ▶` : `◀ ${icon} ${distM.toFixed(1)}m`, bx + 54, yPos + 16);
-        arCtx.restore();
       }
     }
 
@@ -3886,30 +3888,41 @@
 
         // Periodic Live Camera Loot Drop Spawner (Ammo Crates & Medkits)
         lootSpawnTimer += dt;
-        if (lootSpawnTimer >= 11) {
+        if (lootSpawnTimer >= 9 || (ammo <= 2 && reserveAmmo === 0 && lootDrops.filter(d => d.kind === 'ammo').length === 0)) {
           lootSpawnTimer = 0;
-          spawnLootDrop();
+          spawnLootDrop(ammo <= 2 && reserveAmmo === 0 ? 'ammo' : undefined);
         }
 
-        // Animate Loot Drops + Distance Check (Auto-Pickup when you run close!)
+        // Animate Sky-Drop Fall + Bobbing + Auto-Pickup when you run close!
+        const camFwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
         for (let i = lootDrops.length - 1; i >= 0; i--) {
           const drop = lootDrops[i];
           drop.mesh.rotation.y = t * 1.4;
-          drop.mesh.position.y = drop.baseY + Math.sin(t * 2.8 + i) * 0.14;
+          if (drop.dropping) {
+            drop.pos.y -= dt * 3.8;
+            if (drop.pos.y <= drop.landY) {
+              drop.pos.y = drop.landY;
+              drop.dropping = false;
+              spawnExplosion(drop.pos, false);
+            }
+            drop.mesh.position.copy(drop.pos);
+          } else {
+            drop.mesh.position.set(drop.pos.x, drop.landY + Math.sin(t * 2.8 + i) * 0.14, drop.pos.z);
+          }
           if (drop.mesh.userData.ring) {
             const sc = 1 + Math.sin(t * 4) * 0.12;
             drop.mesh.userData.ring.scale.set(sc, sc, 1);
           }
 
           const distM = Math.hypot(drop.pos.x - playerWorldPos.x, drop.pos.z - playerWorldPos.z);
-          if (distM <= 1.45 && alive) {
+          if (!drop.dropping && distM <= 1.85 && alive) {
             collectLootDrop(drop, i);
             continue;
           }
 
           if (drop.tag) {
-            tmpV.copy(drop.mesh.position).add(new THREE.Vector3(0, 0.72, 0)).project(camera);
-            const inFront = drop.mesh.position.clone().sub(camera.position).dot(new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion)) > 0;
+            tmpV.copy(drop.mesh.position).add(new THREE.Vector3(0, 0.65, 0)).project(camera);
+            const inFront = drop.mesh.position.clone().sub(camera.position).dot(camFwd) > 0;
             if (!inFront || tmpV.z > 1 || Math.abs(tmpV.x) > 1.05) {
               drop.tag.style.display = 'none';
             } else {
@@ -3917,8 +3930,8 @@
               drop.tag.style.left = (tmpV.x * 0.5 + 0.5) * window.innerWidth + 'px';
               drop.tag.style.top = (-tmpV.y * 0.5 + 0.5) * window.innerHeight + 'px';
               drop.tag.textContent = drop.kind === 'ammo'
-                ? `📦 AMMO • ${distM.toFixed(1)}m`
-                : `➕ MEDKIT • ${distM.toFixed(1)}m`;
+                ? `📦 AMMO • ${distM.toFixed(1)}m (RUN / TAP)`
+                : `➕ MEDKIT • ${distM.toFixed(1)}m (RUN / TAP)`;
             }
           }
         }
@@ -4130,9 +4143,15 @@
       running = true;
       updateHUD();
 
-      if (gameMode === 'solo') spawnSoloWave(1);
-      else showBanner(`ROOM ${roomCode} LIVE • 7 AMMO! HUNT & LOOT!`, '#00f0ff');
-      setTimeout(() => { if (running) spawnLootDrop('ammo'); }, 1800);
+      if (gameMode === 'solo') {
+        aiDot.classList.remove('live');
+        aiStatusText.textContent = 'SOLO: DRONES ONLY';
+        detectedPersons = [];
+        spawnSoloWave(1);
+      } else {
+        showBanner(`ROOM ${roomCode} LIVE • 7 AMMO! HUNT & LOOT!`, '#00f0ff');
+      }
+      setTimeout(() => { if (running) spawnLootDrop('ammo'); }, 800);
       setTimeout(() => { if (running) spawnLootDrop('medkit'); }, 5500);
     }
 
@@ -4190,7 +4209,7 @@
           setTimeout(() => {
             loadingScreen.classList.add('hidden');
             if (location.protocol === 'https:' || location.hostname === 'localhost') {
-              setTimeout(() => loadAIVisionModel(), 600);
+              lobbyStatus.textContent = 'Ready! Real Camera PvP ya Solo Arena choose karke khelna shuru karo.';
             } else {
               lobbyStatus.textContent = 'HTTPS / APK (Camera ON) par Real Camera + AI Vision + Running Drops live chalenge!';
             }
@@ -4199,6 +4218,7 @@
       }
       requestAnimationFrame(tick);
     })();
+  })();
   </script>
 </body>
 </html>
